@@ -2,16 +2,18 @@
 
 **Can a second developer test a wallet restart without help?**
 
-Use the local lab in pairs with Node.js 24 and synthetic data. No production keys, cloud backups or live funds. The exercise covers a single account. It cannot establish ownership of assets or authorize a payment.
+Use Node.js 24 and synthetic data. Ask each team to reserve one developer who has never seen the demo for the last exercise. No production keys, cloud backups or live funds. The exercise covers a single account. It cannot establish ownership of assets or authorize a payment.
 
 | Minutes | Facilitator | Participant output |
 | --- | --- | --- |
 | 0–5 | Ask what could go wrong after a restart. | Write a condition that should keep the agent paused. |
-| 5–15 | Let each pair run the README. Time requests for help. | Record the first complete local decision or the exact step where the pair stopped. |
+| 5–15 | Have the first developer run the README. Record any help. | Record the first complete local decision or the exact step where they stopped. |
 | 15–25 | Compare two valid backups. | Identify which check catches the wrong account and why successful decryption is insufficient. |
 | 25–35 | Simulate a release that changes the index. | Observe the expected failure, restore index zero and run the tests. |
-| 35–50 | A second engineer tries both valid copies with the guide only. | Record whether the wrong account is rejected and the original is accepted without help. |
+| 35–50 | Give the new reader only the README. Stay silent as they check both valid copies. | Record whether the wrong account is rejected and the original is accepted without help. |
 | 50–60 | Discuss one real product decision. | Assign a pilot user, owner and date, or name the blocker preventing a pilot. |
+
+If the whole team saw the demonstration, record guided practice. Recruit a fresh reader for a separate attempt. A timeout counts as unfinished. Record a team with no second developer as untested.
 
 ### Field record
 

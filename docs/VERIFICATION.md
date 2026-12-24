@@ -1,10 +1,27 @@
 # Recovery Lab verification
 
+## Version 1.0.1 · 24 December 2026
+
+Codex ran 19 automated tests on Node 22.16.0 and 24.24.0, including one new HTTP restart test. All passed. Three CLI cases paused the agent and only the original account produced a statement. Use a current Node 24 release for the workshop. Two indirect dependencies warn about the older Node 22.16 runtime.
+
+### Why test the old tab?
+
+With 1.0.0, an open tab kept the address from session A while the restarted server checked session B against its own new reference. The displayed address check said “Different” but the decision said “Agent resumed”. This was a defect in the example’s local session handling. The static replay reads a single saved run.
+
+1. Run `npm start`, open the page and check **Original backup**. Expect a match and a local statement.
+2. Keep the tab open. Stop the local server with Ctrl+C and run `npm start` again on the same port.
+3. Select **Original backup** again in the old tab. The server must reject the old run ID (HTTP 412). The interface pauses the agent, hides the statement and clears progress.
+4. Press Enter on **Reload lab**. Run **Original backup** again. The new reference and account should match.
+
+The HTTP test runs in `npm test`. A separate automated run with headless Chromium 158 verified the pause, keyboard reload and successful retry. The run ID only links a page to a local session. It provides no authentication. Human usability and real-device recovery remain unmeasured.
+
+## Original 1.0.0 baseline
+
 24 December 2026 · Debian 13 · Node.js 24.24.0 · npm 11.21.3
 
 A separate Codex session unpacked the source archive and reran the tutorial with a new dependency directory and an empty npm cache. The Bitcoin sample used Core 1.0.0-beta.24 and BTC 1.0.0-beta.19. The checks used disposable test data.
 
-## Clean run
+### Clean run
 
 | Command | Elapsed | Observed result |
 | --- | ---: | --- |
@@ -16,8 +33,8 @@ A separate Codex session unpacked the source archive and reran the tutorial with
 
 Three cases kept the agent paused. A valid backup from another wallet produced a different address. A change to the account index produced a different path. A damaged copy failed authentication. Only the original backup with the original settings produced a local statement.
 
-## Limits of this check
+### Limits of this check
 
 An earlier offline-only install stopped with `ENOTCACHED` because the packages had not been cached. A preliminary run with existing dependencies passed. All timings in the table come from the subsequent fresh install and its commands, including npm startup. They do not measure the original build, human effort or time to learn the SDK.
 
-A separate `npm start` check confirmed local startup. The first automated log check looked for a trailing slash that the startup message omits. A corrected check recognized the local URL. This rehearsal did not test the browser interface, a physical device or a live transaction. An independent human walkthrough is still needed to assess the tutorial.
+A separate `npm start` check confirmed local startup. The first automated log check looked for a trailing slash that the startup message omits. A corrected check recognized the local URL. This original rehearsal did not test the browser interface, a physical device or a live transaction. An independent human walkthrough is still needed to assess the tutorial.
