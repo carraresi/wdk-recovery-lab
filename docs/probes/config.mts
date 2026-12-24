@@ -1,4 +1,4 @@
-// A separate audit probe, deliberately invalid. See docs/INTEGRATION.md.
+// A separate audit probe, deliberately invalid. See docs/REPRODUCE.md.
 import type { BtcWalletConfig } from '@tetherto/wdk-wallet-btc'
 const nodeGuide = { network: 'mainnet' } satisfies BtcWalletConfig
 const btcHost = { network: 'bitcoin', host: 'electrum.blockstream.info', port: 50001 } satisfies BtcWalletConfig

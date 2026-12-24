@@ -1,0 +1,9 @@
+{
+  "name": "wdk-dx-fixture",
+  "private": true,
+  "dependencies": {
+    "@tetherto/wdk-wallet": "1.0.0-beta.17",
+    "@tetherto/wdk-wallet-btc": "1.0.0-beta.19",
+    "typescript": "5.9.3"
+  }
+}
