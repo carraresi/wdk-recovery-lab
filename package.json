@@ -1,0 +1,24 @@
+{
+  "name": "wdk-recovery-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Check a restored Bitcoin test wallet before resuming an agent.",
+  "author": "Rodrigo Carraresi",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "node src/cli.js",
+    "replay": "node scripts/replay.js",
+    "regression": "node scripts/regression.js",
+    "test": "node --test tests/*.test.js tests/integration/*.test.js",
+    "probe": "node docs/probes/compare.mjs && node docs/probes/migration.mjs",
+    "repeat": "node scripts/repeat.js"
+  },
+  "dependencies": {
+    "@tetherto/wdk": "1.0.0-beta.24",
+    "@tetherto/wdk-wallet-btc": "1.0.0-beta.19"
+  }
+}

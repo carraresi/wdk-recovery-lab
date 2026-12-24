@@ -1,0 +1,141 @@
+const $ = id => document.getElementById(id)
+const { info, recorded } = session
+const specs = {
+  other: ['Another wallet', 'Valid copy, different address', 'A second backup opens.', 'Both copies use the same temporary encryption key. Can the agent tell which wallet it opened?', 'M3 7h13v13H3z M7 4h13v12h-1 M7 13h5 M9.5 10.5v5'],
+  index: ['Changed index', 'Same backup, new app setting', 'The app changed one setting.', 'A new version starts at account 1 instead of 0. Try the original backup and compare the paths.', 'M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-6 3v4'],
+  damaged: ['Damaged copy', 'One changed byte', 'One byte changed.', 'The copy looks intact. See whether the app catches the change before it tries to open a wallet.', 'M13 2H5v20h14V8l-6-6v6h6M11 10l-2 4h5l-2 4'],
+  original: ['Original backup', 'Same wallet, same settings', 'The original backup returns.', 'Reopen the saved copy with the original settings. What must match before the agent resumes?', 'M20 11v9H4V5h14v3M4 8h16v3M20 12h-6v4h6zM16 14h.1']
+}
+const outcomes = {
+  OTHER_WALLET: ['It opened the wrong wallet.', 'The path matches, but the address belongs to another wallet. The agent stays paused. Try the original copy.'],
+  PATH_CHANGED: ['Right copy, wrong account.', 'The app selected index 1 instead of 0. Restore the saved path and verify the address again.'],
+  AUTH_FAILED: ['The backup failed its first check.', 'Authentication failed. No wallet process started. Keep the saved reference and try an intact copy.'],
+  VERIFIED: ['The wallet matches.', 'WDK derived the expected account in a new process. The simulated agent prepared a local statement.']
+}
+const names = Object.keys(specs)
+const done = new Set()
+let active = names[0], busy = false, result = null
+const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'
+const tick = 'M5 12l4 4L19 6'
+const ring = 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
+function engraving () {
+  const art = $('engraving')
+  for (let i = 0; i < 45; i++) {
+    const item = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    let curve = ''
+    for (let j = 0; j <= 220; j++) {
+      const a = j * Math.PI / 110
+      const r = 24 + 2.55 * i + (5 + i * .36) * Math.sin(3*a - i*.093) + 6 * Math.cos(5*a + i*.04)
+      const x = 476 + r * 1.12 * Math.cos(a)
+      const y = 74 + r * .83 * Math.sin(a)
+      curve += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)
+    }
+    item.setAttribute('d', curve + 'Z')
+    item.setAttribute('opacity', String(.95 - i / 66))
+    art.append(item)
+  }
+}
+engraving()
+$('mode').textContent = recorded ? 'Recorded run' : 'Live local run'
+$('context').textContent = recorded
+  ? 'This page replays a local WDK run captured on ' + recorded.captured.slice(0,10) + '. The checks and times are recorded. Run npm start in the project to try new wallets.'
+  : 'Every click runs a local check. Stop the server with Ctrl+C to discard the session.'
+$('versions').textContent = 'WDK Core ' + info.core + '   /   BTC ' + info.btc
+$('saved').textContent = info.reference.address.slice(0,10) + '…' + info.reference.address.slice(-7)
+$('savedpath').textContent = info.reference.path
+$('help').onclick = () => $('guide').showModal()
+$('reset').onclick = () => { done.clear(); select(names[0]) }
+for (const name of names) {
+  const choice = document.createElement('button')
+  const [label, hint, , , path] = specs[name]
+  choice.className = 'choice'
+  choice.type = 'button'
+  choice.id = name
+  choice.innerHTML = '<span class="icon">' + icon(path) + '</span><span><b>' + label + '</b><small>' + hint + '</small></span><span class="mark"></span>'
+  choice.onclick = () => select(name)
+  $('choices').appendChild(choice)
+}
+function select (name) {
+  active = name
+  result = null
+  $('details').open = false
+  show()
+}
+function addReceipt (title, receipt) {
+  const head = document.createElement('b')
+  head.textContent = title
+  const code = document.createElement('code')
+  code.textContent = receipt ? receipt.network + ' · ' + receipt.path + '\n' + receipt.address : 'No account derived'
+  $('receipts').append(head, code)
+}
+function show () {
+  const reason = result?.reason
+  const passed = reason === 'VERIFIED'
+  const blocked = reason === 'ERROR'
+  const matched = result?.actual && result.actual.network === info.reference.network
+  const summary = blocked ? ['Check interrupted.', 'Agent paused. Restart the local lab and try again.'] : outcomes[reason] || specs[active].slice(2,4)
+  $('which').textContent = 'Test 0' + (names.indexOf(active)+1) + ' / 04'
+  $('decision').textContent = summary[0]
+  $('description').textContent = summary[1]
+  $('status').textContent = passed ? 'Agent resumed' : 'Agent paused'
+  $('status').className = passed ? 'ok' : ''
+  $('count').textContent = done.size + ' of 4 checked'
+  $('reset').disabled = busy
+  names.forEach((name, i) => {
+    const el = $(name)
+    el.setAttribute('aria-pressed', String(active === name))
+    el.disabled = busy
+    const mark = el.querySelector('.mark')
+    mark.classList.toggle('checked', done.has(name))
+    mark.innerHTML = done.has(name) ? icon(tick) : ''
+    $('segments').children[i].classList.toggle('done',done.has(name))
+  })
+  const labels = ['Backup authenticity', 'Network', 'Account path', 'Full address']
+  const valid = [reason !== 'AUTH_FAILED', matched, result?.actual?.path === info.reference.path, result?.actual?.address === info.reference.address]
+  $('checks').replaceChildren()
+  labels.forEach((label,i) => {
+    const row = document.createElement('li')
+    const skipped = blocked || (i > 0 && !result?.actual)
+    const state = !result || skipped ? '' : valid[i] ? 'yes' : 'no'
+    const value = !result ? 'Pending' : skipped ? 'Skipped' : state === 'yes' ? i === 0 ? 'Opened' : 'Match' : i === 0 ? 'Failed' : 'Different'
+    row.className = state
+    row.innerHTML = icon(ring + (state === 'yes' ? 'M8 12l3 3 5-6' : state === 'no' ? 'M9 9l6 6m0-6-6 6' : '')) + '<span>' + label + '</span><span>' + value + '</span>'
+    $('checks').appendChild(row)
+  })
+  $('receipts').replaceChildren()
+  addReceipt('Saved reference', info.reference)
+  if (result) addReceipt('Recovered account', result.actual)
+  $('details').querySelector('summary').textContent = result ? 'Compare wallet details' : 'Inspect saved reference'
+  $('statement').hidden = !result?.statement
+  $('statement').textContent = result?.statement ? 'Local statement · ' + result.statement.network + ' · …' + result.statement.ending : ''
+  $('run').disabled = busy
+  $('run').querySelector('span').textContent = busy ? 'Checking…' : result && !blocked ? done.size === 4 ? 'Start over' : 'Next test' : recorded ? 'Reveal recorded result' : 'Check recovery'
+  const timing = result && !blocked ? (result.ms || '<1') + ' ms · ' : ''
+  $('footnote').textContent = timing + (recorded ? 'Recorded locally with WDK · Offline replay' : 'Local WDK · No funds or chain requests')
+}
+$('run').onclick = async () => {
+  if (busy) return
+  if (result && result.reason !== 'ERROR') {
+    if (done.size === 4) { done.clear(); select(names[0]) } else select(names.find(name => !done.has(name)))
+  } else {
+    busy = true
+    show()
+    try {
+      if (recorded) result = recorded.results[active]
+      else {
+        const response = await fetch('/check/' + active, {method:'POST',headers:{'X-Lab':'check'}})
+        if (!response.ok) throw new Error('Unavailable')
+        result = await response.json()
+      }
+      if (!outcomes[result?.reason] || result.scenario !== active) throw new Error('Unexpected result')
+      done.add(active)
+    } catch { result = {reason:'ERROR'} }
+    busy = false
+    show()
+  }
+  if (matchMedia('(max-width:735px)').matches) {
+    const target = result ? $('panel') : $('choices')
+    target.scrollIntoView({ block: 'start' })
+  }
+}
+select(active)
