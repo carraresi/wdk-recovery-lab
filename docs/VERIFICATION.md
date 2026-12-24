@@ -4,6 +4,10 @@
 
 Codex ran 19 automated tests on Node 22.16.0 and 24.24.0, including one new HTTP restart test. All passed. Three CLI cases paused the agent and only the original account produced a statement. Use a current Node 24 release for the workshop. Two indirect dependencies warn about the older Node 22.16 runtime.
 
+### What the CI matrix caught
+
+The [first Node 22 check](https://github.com/carraresi/wdk-recovery-lab/actions/runs/51646812911) stopped during installation. Local Node 22 tests had used npm 11. The hosted runner paired Node 22.24.0 with npm 10.9.9, which required three missing optional peer entries in the lockfile. Regenerating both lockfiles with npm 10 kept the WDK versions fixed. A clean install, 19 tests and five DX checks then passed locally on Node 22.24.0 with npm 10.9.9 and Node 24.24.0 with npm 11.21.3.
+
 ### Why test the old tab?
 
 With 1.0.0, an open tab kept the address from session A while the restarted server checked session B against its own new reference. The displayed address check said “Different” but the decision said “Agent resumed”. This was a defect in the example’s local session handling. The static replay reads a single saved run.
