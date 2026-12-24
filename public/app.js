@@ -14,7 +14,7 @@ const outcomes = {
 }
 const names = Object.keys(specs)
 const done = new Set()
-let active = names[0], busy = false, result = null
+let active = names[0], busy = false, result = null, expired = false
 const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'
 const tick = 'M5 12l4 4L19 6'
 const ring = 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
@@ -68,23 +68,31 @@ function addReceipt (title, receipt) {
   code.textContent = receipt ? receipt.network + ' · ' + receipt.path + '\n' + receipt.address : 'No account derived'
   $('receipts').append(head, code)
 }
+function actionLabel () {
+  if (expired) return 'Reload lab'
+  if (busy) return 'Checking…'
+  if (result && result.reason !== 'ERROR') return done.size === names.length ? 'Start over' : 'Next test'
+  return recorded ? 'Reveal recorded result' : 'Check recovery'
+}
 function show () {
   const reason = result?.reason
   const passed = reason === 'VERIFIED'
   const blocked = reason === 'ERROR'
   const matched = result?.actual && result.actual.network === info.reference.network
-  const summary = blocked ? ['Check interrupted.', 'Agent paused. Restart the local lab and try again.'] : outcomes[reason] || specs[active].slice(2,4)
+  const summary = expired
+    ? ['Session changed. Reload the lab.', 'The server restarted. The new session uses different test accounts. Reload to see its saved reference.']
+    : blocked ? ['Check interrupted.', 'Agent paused. Restart the local lab and try again.'] : outcomes[reason] || specs[active].slice(2,4)
   $('which').textContent = 'Test 0' + (names.indexOf(active)+1) + ' / 04'
   $('decision').textContent = summary[0]
   $('description').textContent = summary[1]
   $('status').textContent = passed ? 'Agent resumed' : 'Agent paused'
   $('status').className = passed ? 'ok' : ''
   $('count').textContent = done.size + ' of 4 checked'
-  $('reset').disabled = busy
+  $('reset').disabled = busy || expired
   names.forEach((name, i) => {
     const el = $(name)
     el.setAttribute('aria-pressed', String(active === name))
-    el.disabled = busy
+    el.disabled = busy || expired
     const mark = el.querySelector('.mark')
     mark.classList.toggle('checked', done.has(name))
     mark.innerHTML = done.has(name) ? icon(tick) : ''
@@ -106,15 +114,16 @@ function show () {
   addReceipt('Saved reference', info.reference)
   if (result) addReceipt('Recovered account', result.actual)
   $('details').querySelector('summary').textContent = result ? 'Compare wallet details' : 'Inspect saved reference'
-  $('statement').hidden = !result?.statement
+  $('statement').hidden = !passed || !result?.statement
   $('statement').textContent = result?.statement ? 'Local statement · ' + result.statement.network + ' · …' + result.statement.ending : ''
   $('run').disabled = busy
-  $('run').querySelector('span').textContent = busy ? 'Checking…' : result && !blocked ? done.size === 4 ? 'Start over' : 'Next test' : recorded ? 'Reveal recorded result' : 'Check recovery'
+  $('run').querySelector('span').textContent = actionLabel()
   const timing = result && !blocked ? (result.ms || '<1') + ' ms · ' : ''
   $('footnote').textContent = timing + (recorded ? 'Recorded locally with WDK · Offline replay' : 'Local WDK · No funds or chain requests')
 }
 $('run').onclick = async () => {
   if (busy) return
+  if (expired) return location.reload()
   if (result && result.reason !== 'ERROR') {
     if (done.size === 4) { done.clear(); select(names[0]) } else select(names.find(name => !done.has(name)))
   } else {
@@ -123,11 +132,25 @@ $('run').onclick = async () => {
     try {
       if (recorded) result = recorded.results[active]
       else {
-        const response = await fetch('/check/' + active, {method:'POST',headers:{'X-Lab':'check'}})
+        const response = await fetch('/check/' + active, {
+          method: 'POST', headers: { 'X-Lab': 'check', 'X-Lab-Run': info.runId }
+        })
+        if (response.status === 412) {
+          expired = true
+          done.clear()
+        }
         if (!response.ok) throw new Error('Unavailable')
         result = await response.json()
       }
-      if (!outcomes[result?.reason] || result.scenario !== active) throw new Error('Unexpected result')
+      if (!Object.hasOwn(outcomes, result?.reason) || result.scenario !== active) throw new Error('Unexpected result')
+      // Never show success against a reference different from the one on screen.
+      if (result.reason === 'VERIFIED') {
+        const { actual, statement } = result
+        const { network, path, address } = info.reference
+        if (!statement || actual?.network !== network || actual.path !== path || actual.address !== address) {
+          throw new Error('Inconsistent account result')
+        }
+      }
       done.add(active)
     } catch { result = {reason:'ERROR'} }
     busy = false
