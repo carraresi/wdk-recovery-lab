@@ -1,6 +1,6 @@
-# Contributing to Recovery Lab
+# Contributing to Recovery Starter
 
-Start with the [local exercise](README.md#run-the-lab). A useful change makes a wrong recovery easier to detect, a confusing step easier to teach, or a result easier to reproduce.
+Start with the [local exercise](README.md#run-the-check). A useful change makes a wrong recovery easier to detect, a confusing step easier to teach, or a result easier to reproduce.
 
 ## Report a problem
 

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-NONCE'; style-src 'nonce-NONCE'; font-src data:; connect-src CONNECT; base-uri 'none'; form-action 'none'">
-<title>Recovery Lab · A Bitcoin exercise with WDK</title>
+<title>Recovery Starter · A Bitcoin exercise with WDK</title>
 <style nonce="NONCE">/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#056451"/><path d="M10 20a10 10 0 1 1 3.5 7.6M10 14v6h6" stroke="#c8ffce" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.8" fill="#c8ffce"/></svg>Recovery Lab</div>
+<div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#056451"/><path d="M10 20a10 10 0 1 1 3.5 7.6M10 14v6h6" stroke="#c8ffce" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.8" fill="#c8ffce"/></svg>Recovery Starter</div>
 <div class="tools"><span id="mode"></span><button id="help" aria-label="How it works" class="textButton" type="button">How it works <span>?</span></button></div></div></header>
 <main class="wrap">
 <div class="intro">
-<div><div class="kicker">WDK &nbsp; / &nbsp; Bitcoin testnet</div><h1>Is this my wallet?</h1>
-<p>An unfamiliar address after a restore can be unsettling. Try four cases to see how the app checks the account before a simulated agent resumes.</p></div>
+<div><div class="kicker">WDK &nbsp; / &nbsp; Bitcoin testnet</div><h1>Did the right account reopen?</h1>
+<p>An app update selects a different address. Check the account path, then try the original settings. These four exercises use disposable Bitcoin test data.</p></div>
 <div class="progress"><span id="count">0 of 4 checked</span><div id="segments" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 </div>
 <div class="workspace">
@@ -28,7 +28,7 @@
 <div id="choices" role="group" aria-label="Choose a recovery test"></div>
 </section>
 <section class="panel" id="panel" aria-labelledby="decision">
-<div class="topline"><div class="kicker" id="which"></div><span id="status">Agent paused</span></div>
+<div class="topline"><div class="kicker" id="which"></div><span id="status">Recovery paused</span></div>
 <div id="result" aria-live="polite" aria-atomic="true"><h2 id="decision"></h2><p id="description"></p></div>
 <ol id="checks"></ol>
 <details id="details"><summary>Compare wallet details</summary><div id="receipts"></div></details>
@@ -48,8 +48,8 @@
 <h3>1 &nbsp; Save the reference</h3><p>WDK derives a Bitcoin test address from disposable data. The app saves the network, account path and full address separately from the backup. Then the wallet process exits.</p>
 <h3>2 &nbsp; Try another valid backup</h3><p>Two valid backups share a temporary encryption key. Each opens in a fresh WDK process. Choose “Another wallet” and compare the addresses. The account paths match, but the addresses differ.</p>
 <h3>3 &nbsp; Change the account index</h3><p>Choose “Changed index” and compare the last number in each path. The same backup can lead to a different address. Then try “Damaged copy” and “Original backup.”</p>
-<h3>What to show the user</h3><p>If a check fails, keep the task paused and suggest a next step, like trying the original backup. When all four checks pass, confirm the account. The app hasn’t checked the balance or transaction history.</p>
-<h3>What the exercise covers</h3><p>The simulated agent prepares a local identity statement only after a match. No signing, funds, cloud storage or chain queries. The parent process retains the temporary key during this session. Restarting it creates a new lab.</p>
+<h3>What to show the user</h3><p>If a check fails, pause recovery and suggest a next step, like trying the original backup. When all four checks pass, report a match to the exercise reference. That depends on an authentic, intact reference and is not proof of ownership. The app hasn’t checked the balance or transaction history.</p>
+<h3>What the exercise covers</h3><p>The four cases compare accounts within one session. To check across app versions, run npm run check:recovery in the starter with the same fixed test data on both builds. No signing, funds, cloud storage or chain queries. The parent process retains the temporary key during this session. Restarting it creates a new session.</p>
 </dialog>
 <script nonce="NONCE">/*APP*/</script>
 <!-- LICENSES -->

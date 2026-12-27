@@ -17,7 +17,7 @@ function receipt (bytes, index) {
     const child = spawn(process.execPath, [worker, String(index)], {
       env: {}, stdio: ['pipe', 'pipe', 'ignore'], timeout: 12000
     })
-    const stop = () => reject(new Error('Wallet worker failed. Agent paused.'))
+    const stop = () => reject(new Error('Wallet worker failed. Recovery paused.'))
     let output = ''
     child.on('error', stop)
     child.stdin.on('error', () => child.kill())

@@ -16,7 +16,7 @@ try {
   }
   const steps = [
     ['ci', '--ignore-scripts', '--no-fund', '--no-audit', '--cache', '.cache'],
-    ['run', 'demo'], ['test'], ['run', 'probe'],
+    ['run', 'demo'], ['run', 'check:recovery'], ['test'], ['run', 'probe'],
     ['run', 'regression', '--', '--index=1'], ['run', 'regression', '--', '--index=0']
   ]
   console.log('Fresh directory and private empty npm cache. Node',process.version)

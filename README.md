@@ -1,105 +1,77 @@
-# WDK Recovery Lab
+# WDK Recovery Starter
 
-**How can a wallet app tell someone they’ve recovered the right account?**
+From GitHub, clone this repository and run `npm ci --ignore-scripts --no-audit --no-fund`, then `npm run playground:fixture` to generate the ignored `dist/WDK-Release-Check.html`. A source ZIP is an alternative. The fixture is a simulation; the local Node checks use WDK.
 
-Imagine replacing your phone. You open your backup and see an address you don’t recognize. You start to wonder whether you still have access to your money. That uncertainty makes recovery stressful.
+**Will your next app update reopen the same Bitcoin account?**
 
-Recovery Lab shows how an app can do the comparison for you. With Tether WDK and disposable Bitcoin accounts, you can test four recovery scenarios and decide what to tell the user in each one.
+Suppose a customer reinstalls your app. The backup opens, but your new release starts at index 1 instead of 0. The address looks valid. Your app might now show an unfamiliar account. This starter helps you catch that change in a test build.
 
-[Run locally](#run-the-lab) · [Teach the workshop](docs/WORKSHOP.md) · [Reproduce five SDK observations](docs/REPRODUCE.md) · [Changes in 1.0.1](CHANGELOG.md)
+[Run the check](#run-the-check) · [Use your own app](docs/ADOPT.md) · [Teach it](docs/WORKSHOP.md) · [Reproduce the DX audit](docs/REPRODUCE.md)
 
-## What your team can test
+## Try the three release checks
 
-Two valid backups open. Only one restores the account the app was using. Before the wallet process restarts, the app saves a trusted reference separately from the backup. After the restart it compares the network, account path and full address.
+Open [WDK-Release-Check.html](dist/WDK-Release-Check.html) in a browser. Edit one line and rerun the comparison. A fixed index can pass the first check and fail the second. A cache can return the wrong address even when a path matches. The browser runs the actual comparison against public fixtures. The code on screen is a simplified illustration.
 
-Start with **Another wallet**. The backup opens and the path matches, but the address differs. The simulated agent stays paused. Your app could tell the user, “This backup opens a different account. Try your original backup.”
+Choose **Use the test** to save a standalone Node.js test. Its adapter calls WDK. If you are implementing a new wallet module, the [draft Jest example](docs/WDK-Wallet-Factory-Example.md) checks index and path lookups separately. These tests need a local SDK run.
 
-Now try **Original backup**. All checks pass and the agent prepares a local statement. The other two cases show what happens when the app changes the account index or the backup is damaged. No funds move.
+After installing dependencies, run `npm run playground` to generate `dist/WDK-Release-Check-SDK.html` using a snapshot of both addresses derived by the installed WDK. If the real addresses differ, generation stops. The resulting page replays those outputs. The browser never requests wallet data. Rebuild the portable simulation with `npm run playground:fixture`.
 
-In a fintech workshop, I’d ask a second developer to run the four cases and write the next step a user should see after each result. For an agent, the same test decides when an automated task can resume.
+## Why I built it
 
-## Run the lab
+[Shiga](https://wdk.tether.io/blog/shiga-enta-pulse-wdk-interview), a fintech using WDK, reported that a Solana dependency change disrupted address generation. Its engineers now check expected addresses before deployment. During my [Bitcoin audit](docs/REPRODUCE.md) I saw a different issue. A network setting changed which address came back for the same test input.
 
-Use a current Node.js 24 release and npm. Start with the CLI. If you already extracted the source ZIP, enter the folder with `package.json` and skip the first two commands.
+This independent Bitcoin example teaches the release check behind those stories. WDK derives each public account. Your application decides which identity it expects to see. The [WDK recovery guide](https://docs.wdk.tether.io/tools/backup-cloud/usage/) explains that responsibility.
+
+## Run the check
+
+Use a current Node.js 24 release with npm. Open the cloned repository or extracted source ZIP directory containing package.json and install the locked dependencies.
 
 ```sh
-git clone https://github.com/carraresi/wdk-recovery-lab.git
-cd wdk-recovery-lab
 npm ci --ignore-scripts --no-audit --no-fund
-npm run demo
+npm run check:recovery -- --changed
 ```
 
-Expect three pauses and one local statement. For the interactive exercise run `npm start`.
+**Expect a deliberate failure.** The simulated update selects index 1 for both requests. The check should return `PATH_CHANGED at index 0` and exit 1. A dependency error or `CHECK_UNAVAILABLE` means the exercise could not run.
 
-Open **http://127.0.0.1:4173/** in the same computer's browser. The first install fetches the locked packages. The lab works locally after that. No API keys, real recovery words, wallet extension, tokens, blockchain requests or cloud accounts are needed. Never use a real wallet in this exercise. Stop the server with Ctrl+C. Each new server session generates different test accounts.
-
-If you restart the server with an old tab still open, the next check pauses the agent and offers **Reload lab**. The tab must use the new session’s reference.
-
-To make a portable replay, run `npm run replay` and open `dist/WDK-Recovery-Lab.html` in a browser. The replay shows recorded results. Run the local server or CLI to test fresh accounts.
-
-## A three-minute walkthrough
-
-| Time | Try it | What to look for |
-| --- | --- | --- |
-| 0:00–0:30 | Open **Inspect saved reference**. | The app has a testnet address and a path. The original WDK process has already exited. |
-| 0:30–1:10 | Select **Another wallet** and run the check. Expand **Compare wallet details**. | Authentication and path checks pass. The full addresses differ. Which result would a “backup opened” message have missed? |
-| 1:10–1:45 | Choose **Changed index**. | The last path component moves from 0 to 1. The correct backup now opens a different account. |
-| 1:45–2:05 | Try **Damaged copy**. | Authentication fails. The app starts no new wallet process. |
-| 2:05–2:35 | Choose **Original backup**. | The complete address and path match. Only this attempt produces a simulated statement. |
-| 2:35–3:00 | Select **Another wallet** again. | The previous approval cannot carry over. The agent pauses. |
-
-## Follow the code
-
-1. [Create a session](src/lab.js). Node generates two independent, disposable 32-byte seeds. Web Crypto seals them separately with AES-GCM, fresh IVs and the same temporary non-exportable key. A copy with one changed byte supplies the damaged case.
-2. [Derive the reference](src/receipt.js). A fresh child process receives only disposable bytes on standard input. WDK registers Bitcoin with an explicit network, BIP and a client that refuses connections. The worker derives one public account, disposes of the account and manager, and exits. The coordinator keeps the public reference outside the backup.
-3. [Restore in a new process](src/lab.js). After authenticated decryption, the coordinator passes the candidate to a new worker. It clears the mutable input buffers it owns when finished. The display shortens addresses. The decision uses the full values.
-4. [Decide](src/policy.js). Require a saved reference, a valid receipt, the test network, the original path and the same full address. A successful statement contains only network, path and an address suffix. A failed check produces no statement.
-
-The setup uses this WDK call inside the worker. The complete example includes cleanup and input handling.
-
-```js
-wdk = new WDK(seed)
-wdk.registerWallet('bitcoin', WalletManagerBtc, {
-  network: 'testnet', bip: 84, client
-})
-account = await wdk.getAccount('bitcoin', index)
-const address = await account.getAddress()
-```
-
-## Turn it into a regression check
-
-Run these separately. The first command **should exit 1**. This is the deliberate test of a release that accidentally changed the account index. The next command restores the correct index and should exit 0.
+Run the normal settings next.
 
 ```sh
-npm run regression -- --index=1
-npm run regression -- --index=0
-npm test
+npm run check:recovery
 ```
 
-`npm test` runs the policy and integration tests. `npm run repeat` installs into a disposable directory with an empty npm cache, runs the CLI, tests, diagnostic probes and both regression checks, then removes its copy. It needs npm registry access. `npm run replay` replaces the local replay with a fresh recording containing public test data.
+Expect `VERIFIED` and exit 0. The check compares the network, path and full address at indices 0 and 1 with fixed public test data. Repeating it on a proposed upgrade can expose an unintended change even when the new build consistently produces the same wrong address.
 
-## Use it in a workshop
+## Add it to your release checks
 
-[Facilitator guide and measurement plan](docs/WORKSHOP.md)
+Copy [src/recovery-check/](src/recovery-check/) to `test/recovery-check/` in your project. Connect [adapter.mjs](src/recovery-check/adapter.mjs) to the function your app uses to restore a Bitcoin test account. Keep the expected values fixed for both builds. The default adapter checks the WDK packages directly.
 
-**Agent developers** can put the decision immediately before a read-only task. Ask what should happen if the previous run passed but a fresh run cannot load the reference.
+```sh
+node --test test/recovery-check/recovery.test.mjs
+```
 
-**Fintech teams** can map the same exercise to a phone replacement. Have a second engineer run both valid copies without help. Record where they stop and whether the wrong account is blocked. Before suggesting a pilot, agree on a target user, a date and an owner for the missing product behavior.
+Follow [the integration guide](docs/ADOPT.md) to make the test fail on purpose in your own code, correct the setting and run it in continuous integration. Have another engineer repeat it. If you use a different address format or network, first establish the correct reference values for that product.
 
-## Limits
+## Explore four recovery outcomes
 
-This lab models a wallet-worker restart within one local session. The coordinator keeps the temporary encryption key in memory. Stopping the coordinator discards the session. There is no production key store, cloud restore, signing service, language model, balance query or transaction. One matching public account cannot establish account history, ownership of funds, or recovery of every wallet path. A real application must independently protect both the reference and the recovery key. Do not copy a lab decision into a production authorization system.
+For the original facilitated lab, use the [recovery workshop](docs/RECOVERY-WORKSHOP.md).
 
-## Testing the SDK examples
+Run `npm run demo` for the CLI or `npm start` for the local web app at http://127.0.0.1:4173/. Stop it with Ctrl+C. For a recorded walkthrough, open `dist/WDK-Recovery-Lab.html` from the ZIP. The recording uses synthetic accounts from a previous WDK run. To generate a new one, run `npm run replay`.
 
-After installing, run `npm run audit:dx`. It downloads an isolated, locked test fixture and checks five onboarding observations from 24 December 2026. A passing result means the observations were reproduced, including expected errors. The sample’s own tests run separately with `npm test`.
+| Try | What happened | What to do |
+| --- | --- | --- |
+| Changed index | The copy opened at another path. | Check the app settings before asking for another backup. |
+| Original backup | The path and full address match. | Report a match to the exercise reference. |
+| Another wallet | A valid backup gives a different address at the same path. | Ask the user to check which backup they chose. |
+| Damaged copy | The copy fails authentication. | Stop and request an intact copy. |
 
-Read [the integration log](docs/INTEGRATION.md) for timings and [the reproduction guide](docs/REPRODUCE.md) for the controls, proposed fixes and retest criteria.
+The interactive exercise [restarts a wallet worker](src/lab.js) while its coordinator keeps a temporary key and a separate reference. The [worker](src/receipt.js) derives an address with WDK. The [decision](src/policy.js) checks the returned public data. The separate release test keeps expectations fixed across builds.
 
-## Verification and credits
+## Scope and verification
 
-See the [clean-install test results](docs/VERIFICATION.md) for the four expected outcomes, the tool versions and the limits of the test.
+Use only the supplied public fixtures and disposable accounts. Never fund them or enter real wallet data. The examples do not contact a blockchain, sign payments, verify ownership, recover a lost phone or implement cloud backup. A match is only as trustworthy as the reference: establish its provenance and protect its integrity independently. A match does not prove ownership, control, historical balances, or production readiness. Two matching addresses cannot establish access to every account. Review and protect the real recovery flow separately.
 
-Rodrigo Carraresi designed the exercise. OpenAI Codex implemented it with Node.js and WDK and ran the automated checks. The first four CLI cases passed after 4 min 08 s. The initial package check finished at 15 min 15 s, excluding prior research and later revisions. This is an independent educational project. Font licenses are in [public/fonts](public/fonts/).
+Run `npm test` for the project tests after installation. Run `npm run audit:dx` separately to reproduce five findings with a locked npm fixture. That audit includes expected failures and needs npm access. See [verification notes](docs/VERIFICATION.md), the [integration log](docs/INTEGRATION.md) and the [changelog](CHANGELOG.md).
 
-[Contribute](CONTRIBUTING.md) · [Report a sensitive issue](SECURITY.md)
+Rodrigo Carraresi designed the exercise. OpenAI Codex implemented it with Node.js and Tether WDK. The original four cases first passed at 4 min 08 s and the initial package check finished at 15 min 15 s. Those timings exclude earlier research and the subsequent work on this starter. This is an independent educational project.
+
+[Contribute](CONTRIBUTING.md) · [Report a sensitive issue](SECURITY.md) · [Font licenses](public/fonts/)
