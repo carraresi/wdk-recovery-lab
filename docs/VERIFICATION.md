@@ -8,9 +8,9 @@ The 12 policy tests and eight new comparison tests passed in Node.js 24. Run the
 node --test tests/policy.test.js tests/recovery-check.test.js
 ```
 
-The two fixed addresses were derived independently from a public BIP-32 vector for Bitcoin testnet. The new SDK integration checks still need an online dependency install. The registry was unavailable in the review environment. The nine integration tests in this revision remain unverified with the actual SDK. See [the adapter guide](ADOPT.md) for the expected failure, correction and release checks. Run the complete suite with npm test after installation.
+The two fixed addresses come from a public Bitcoin testnet fixture. The first review could only run the 20 tests above because the registry was unavailable. [GitHub Actions](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) subsequently passed all 29 tests with Node.js 22 and 24, including the nine SDK integration tests. Both jobs reproduced the five DX findings. A successful audit run means the observations were reproducible. See [the adapter guide](ADOPT.md) for the expected failure and correction.
 
-The release playground uses fixed fixtures in the portable version. Its local SDK snapshot generator, the one-file SDK test and a draft Jest example for module authors still need to run with the actual packages. The Jest example belongs to a wallet module project and is outside this starter’s test suite.
+A separate Node.js 24.22.3 run checked both saved references and detected the changed index. The SDK snapshot generator and the one-file test from the playground also passed. The portable playground uses fixed test data. The draft Jest example for module authors remains unverified with the wallet module.
 
 The replay includes the older four recorded WDK outcomes. The results and timing below describe previous versions.
 
