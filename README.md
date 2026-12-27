@@ -1,20 +1,22 @@
 # WDK Recovery Lab
 
-**Can an agent tell when a valid backup opens the wrong wallet?**
+**How can a wallet app tell someone they’ve recovered the right account?**
 
-Two test backups open. Only one restores the Bitcoin account the agent was using. Run four local checks with Tether WDK. Three pause the agent. Only the original account lets it prepare a simulated statement.
+Imagine replacing your phone. You open your backup and see an address you don’t recognize. You start to wonder whether you still have access to your money. That uncertainty makes recovery stressful.
+
+Recovery Lab shows how an app can do the comparison for you. With Tether WDK and disposable Bitcoin accounts, you can test four recovery scenarios and decide what to tell the user in each one.
 
 [Run locally](#run-the-lab) · [Teach the workshop](docs/WORKSHOP.md) · [Reproduce five SDK observations](docs/REPRODUCE.md) · [Changes in 1.0.1](CHANGELOG.md)
 
-![Another wallet opens. The network and path match, the address differs and the agent stays paused.](docs/images/recovery-lab.png)
+## What your team can test
 
-## Why I built it
+Two valid backups open. Only one restores the account the app was using. Before the wallet process restarts, the app saves a trusted reference separately from the backup. After the restart it compares the network, account path and full address.
 
-In a [fictional exercise I designed for Clavis](https://github.com/carraresi/clavis/blob/175f7d7cf5d8c26faeedf3115a6b3fbe1d278626/web/locales/wallet-en.js#L44-L55), Marina recovers the right account and still needs help choosing an app. In this lab someone can follow every step unaided and open the wrong account. I want to test both outcomes. Did we restore the right account? Could the next developer check it without us?
+Start with **Another wallet**. The backup opens and the path matches, but the address differs. The simulated agent stays paused. Your app could tell the user, “This backup opens a different account. Try your original backup.”
 
-[Earlier Clavis work](https://github.com/carraresi/clavis/blob/aaec5e0649e90fba36f7ecdcbb1b94c6cb446284/payments/README.md#L9-L33) explored recovery across processes and a different valid wallet. I turned those ideas into a Bitcoin exercise with four cases, an agent decision and a workshop. At Ledger I led a team helping partners integrate with hardware wallets and Ledger Live. At Google we paired startups with technical mentors. Here, the mentor’s last job is to step away.
+Now try **Original backup**. All checks pass and the agent prepares a local statement. The other two cases show what happens when the app changes the account index or the backup is damaged. No funds move.
 
-[Shiga’s team](https://wdk.tether.io/blog/shiga-enta-pulse-wdk-interview) described recovery as its hardest design problem. The [WDK recovery guide](https://docs.wdk.tether.io/tools/backup-cloud/usage/) leaves identity validation to the application. This lab uses a local test fixture and never calls the cloud backup service.
+In a fintech workshop, I’d ask a second developer to run the four cases and write the next step a user should see after each result. For an agent, the same test decides when an automated task can resume.
 
 ## Run the lab
 
@@ -98,6 +100,6 @@ Read [the integration log](docs/INTEGRATION.md) for timings and [the reproductio
 
 See the [clean-install test results](docs/VERIFICATION.md) for the four expected outcomes, the tool versions and the limits of the test.
 
-Rodrigo Carraresi designed this workshop based on his experience with Clavis, Ledger and Google. OpenAI Codex implemented the sample and ran the automated checks. This is an independent educational project. Font licenses are in [public/fonts](public/fonts/).
+Rodrigo Carraresi designed the exercise. OpenAI Codex implemented it with Node.js and WDK and ran the automated checks. The first four CLI cases passed after 4 min 08 s. The initial package check finished at 15 min 15 s, excluding prior research and later revisions. This is an independent educational project. Font licenses are in [public/fonts](public/fonts/).
 
 [Contribute](CONTRIBUTING.md) · [Report a sensitive issue](SECURITY.md)

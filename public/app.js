@@ -1,16 +1,16 @@
 const $ = id => document.getElementById(id)
 const { info, recorded } = session
 const specs = {
-  other: ['Another wallet', 'Valid copy, different address', 'A second backup opens.', 'Both copies use the same temporary encryption key. Can the agent tell which wallet it opened?', 'M3 7h13v13H3z M7 4h13v12h-1 M7 13h5 M9.5 10.5v5'],
+  other: ['Another wallet', 'Valid copy, different address', 'A second backup opens.', 'A user has two backups. Both open. Which check will tell you whether this is the account they used before?', 'M3 7h13v13H3z M7 4h13v12h-1 M7 13h5 M9.5 10.5v5'],
   index: ['Changed index', 'Same backup, new app setting', 'The app changed one setting.', 'A new version starts at account 1 instead of 0. Try the original backup and compare the paths.', 'M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-6 3v4'],
   damaged: ['Damaged copy', 'One changed byte', 'One byte changed.', 'The copy looks intact. See whether the app catches the change before it tries to open a wallet.', 'M13 2H5v20h14V8l-6-6v6h6M11 10l-2 4h5l-2 4'],
   original: ['Original backup', 'Same wallet, same settings', 'The original backup returns.', 'Reopen the saved copy with the original settings. What must match before the agent resumes?', 'M20 11v9H4V5h14v3M4 8h16v3M20 12h-6v4h6zM16 14h.1']
 }
 const outcomes = {
-  OTHER_WALLET: ['It opened the wrong wallet.', 'The path matches, but the address belongs to another wallet. The agent stays paused. Try the original copy.'],
-  PATH_CHANGED: ['Right copy, wrong account.', 'The app selected index 1 instead of 0. Restore the saved path and verify the address again.'],
-  AUTH_FAILED: ['The backup failed its first check.', 'Authentication failed. No wallet process started. Keep the saved reference and try an intact copy.'],
-  VERIFIED: ['The wallet matches.', 'WDK derived the expected account in a new process. The simulated agent prepared a local statement.']
+  OTHER_WALLET: ['It opened the wrong wallet.', 'The path matches, but the address differs. Tell the user, “This backup opens a different account. Try your original backup.”'],
+  PATH_CHANGED: ['Right copy, wrong account.', 'The app selected index 1 instead of 0. Tell the user, “Your backup opened. Choose the account you used before and try again.”'],
+  AUTH_FAILED: ['The backup failed its first check.', 'The check failed before the wallet process started. Tell the user, “We couldn’t open this backup. If you have another copy, try that one.”'],
+  VERIFIED: ['The wallet matches.', 'The account matches and the agent prepared a local statement. Tell the user, “This is the account you used before. You can continue.”']
 }
 const names = Object.keys(specs)
 const done = new Set()

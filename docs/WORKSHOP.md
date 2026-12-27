@@ -1,6 +1,8 @@
 # A one-hour WDK workshop
 
-**Can a second developer test a wallet restart without help?**
+**What should an app say when a backup opens a different account?**
+
+Ask the team to imagine replacing a phone and seeing an unfamiliar address. Have one engineer build a check that distinguishes the original account from a different one. Ask a second developer to run it without help and explain what the user can try next.
 
 Use Node.js 24 and synthetic data. Ask each team to reserve one developer who has never seen the demo for the last exercise. No production keys, cloud backups or live funds. The exercise covers a single account. It cannot establish ownership of assets or authorize a payment.
 

@@ -13,8 +13,8 @@
 <div class="tools"><span id="mode"></span><button id="help" aria-label="How it works" class="textButton" type="button">How it works <span>?</span></button></div></div></header>
 <main class="wrap">
 <div class="intro">
-<div><div class="kicker">WDK &nbsp; / &nbsp; Bitcoin testnet</div><h1>Is it the same wallet?</h1>
-<p>An agent has restarted. Check its wallet before it prepares a local statement.</p></div>
+<div><div class="kicker">WDK &nbsp; / &nbsp; Bitcoin testnet</div><h1>Is this my wallet?</h1>
+<p>An unfamiliar address after a restore can be unsettling. Try four cases to see how the app checks the account before a simulated agent resumes.</p></div>
 <div class="progress"><span id="count">0 of 4 checked</span><div id="segments" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 </div>
 <div class="workspace">
@@ -43,11 +43,12 @@
 <dialog id="guide" aria-labelledby="guideTitle">
 <form method="dialog"><button class="textButton" aria-label="Close" type="submit">×</button></form>
 <div class="kicker">Workshop guide</div>
-<h2 id="guideTitle">A backup can open the wrong wallet.</h2>
+<h2 id="guideTitle">When can your app say “Account restored”?</h2>
 <p id="context"></p>
-<h3>1 &nbsp; Save the reference</h3><p>WDK derives a Bitcoin test address from disposable data. The app keeps its network, path and full address separate from the encrypted copy. A match checks one account, not the complete wallet history. The wallet process exits.</p>
-<h3>2 &nbsp; Try another valid backup</h3><p>Two copies use the same temporary encryption key. Both can open. Only one belongs to the expected wallet. Each successful decryption starts a fresh WDK process.</p>
-<h3>3 &nbsp; Change the account index</h3><p>The original copy opens but a different derivation path selects another account. Compare the last number in the paths. Then try the damaged and original copies.</p>
+<h3>1 &nbsp; Save the reference</h3><p>WDK derives a Bitcoin test address from disposable data. The app saves the network, account path and full address separately from the backup. Then the wallet process exits.</p>
+<h3>2 &nbsp; Try another valid backup</h3><p>Two valid backups share a temporary encryption key. Each opens in a fresh WDK process. Choose “Another wallet” and compare the addresses. The account paths match, but the addresses differ.</p>
+<h3>3 &nbsp; Change the account index</h3><p>Choose “Changed index” and compare the last number in each path. The same backup can lead to a different address. Then try “Damaged copy” and “Original backup.”</p>
+<h3>What to show the user</h3><p>If a check fails, keep the task paused and suggest a next step, like trying the original backup. When all four checks pass, confirm the account. The app hasn’t checked the balance or transaction history.</p>
 <h3>What the exercise covers</h3><p>The simulated agent prepares a local identity statement only after a match. No signing, funds, cloud storage or chain queries. The parent process retains the temporary key during this session. Restarting it creates a new lab.</p>
 </dialog>
 <script nonce="NONCE">/*APP*/</script>
