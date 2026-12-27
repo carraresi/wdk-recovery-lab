@@ -1,26 +1,18 @@
-# A one-hour WDK workshop
+# Will an app update reopen the right account?
 
-**What should an app say when a backup opens a different account?**
+Bring a test build and a teammate who can try the instructions independently. Use Node.js 24 and the public Bitcoin test fixtures. Agree on the supported path before the workshop. Teams on other networks should bring their own independently verified public fixtures and a network-specific adapter.
 
-Ask the team to imagine replacing a phone and seeing an unfamiliar address. Have one engineer build a check that distinguishes the original account from a different one. Ask a second developer to run it without help and explain what the user can try next.
-
-Use Node.js 24 and synthetic data. Ask each team to reserve one developer who has never seen the demo for the last exercise. No production keys, cloud backups or live funds. The exercise covers a single account. It cannot establish ownership of assets or authorize a payment.
-
-| Minutes | Facilitator | Participant output |
+| Time | Exercise | Evidence |
 | --- | --- | --- |
-| 0–5 | Ask what could go wrong after a restart. | Write a condition that should keep the agent paused. |
-| 5–15 | Have the first developer run the README. Record any help. | Record the first complete local decision or the exact step where they stopped. |
-| 15–25 | Compare two valid backups. | Identify which check catches the wrong account and why successful decryption is insufficient. |
-| 25–35 | Simulate a release that changes the index. | Observe the expected failure, restore index zero and run the tests. |
-| 35–50 | Give the new reader only the README. Stay silent as they check both valid copies. | Record whether the wrong account is rejected and the original is accepted without help. |
-| 50–60 | Discuss one real product decision. | Assign a pilot user, owner and date, or name the blocker preventing a pilot. |
+| 0–5 min | Describe the last wallet update that worried your team. | Write down the release decision and its owner. |
+| 5–15 min | Follow the [tutorial](../README.md). Run the changed settings first. | Record the first failure, elapsed time and any help. |
+| 15–25 min | Restore the expected index and check both addresses. | Show the failing and passing results. Explain what each tells you. |
+| 25–45 min | Connect the [three files](ADOPT.md) to your application. | Run the check against your own build or identify the first missing dependency. |
+| 45–55 min | Ask a second engineer to try without coaching. | Record independent completion, assistance, unfinished or untested. |
+| 55–60 min | Pick the feature a user will try and agree on a date. | Name the pilot owner, user group and next step. |
 
-If the whole team saw the demonstration, record guided practice. Recruit a fresh reader for a separate attempt. A timeout counts as unfinished. Record a team with no second developer as untested.
+If no second engineer is available, schedule a fresh attempt. Keep unfinished teams in the denominator. A replay only introduces the problem. A passing starter check verifies the example. A Fast Track demo requires a working WDK feature in the team's own test app. A pilot requires an intended user to try that feature.
 
-### Field record
+For the rest of the week, offer two 45-minute mentoring sessions per company. Ask for Friday's demo and review blockers with Engineering. With consent, track company, referral source, app, module version, first failing step, time, help, next action and date. Do not collect seeds, wallet addresses or balances.
 
-With consent, record a team alias, app, SDK version, first failing step, elapsed time, help requested, result for each check, next owner and retest date. Never record secrets, addresses or account balances. Count each product once. A browser replay is useful for orientation. Only a local execution counts toward the workshop completion metric.
-
-### Where to go next
-
-An agent builder can guard a read-only statement after a restart. A fintech can test the restored account in its own app during a simulated phone change. For a partner clinic, bring the smallest reproduction and a version number. Present the case publicly only with the team's permission.
+Follow up after 30 days to ask whether the team kept the check. Confirm a first production launch separately and check current use at 30 and 90 days after launch. Obtain separate permission for any public story.

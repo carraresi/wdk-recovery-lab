@@ -1,4 +1,18 @@
-# Recovery Lab verification
+# Recovery Starter verification
+
+## Version 1.1.0 review, 27 December 2026
+
+The 12 policy tests and eight new comparison tests passed in Node.js 24. Run them without installing anything.
+
+```sh
+node --test tests/policy.test.js tests/recovery-check.test.js
+```
+
+The two fixed addresses were derived independently from a public BIP-32 vector for Bitcoin testnet. The new SDK integration checks still need an online dependency install. The registry was unavailable in the review environment. The nine integration tests in this revision remain unverified with the actual SDK. See [the adapter guide](ADOPT.md) for the expected failure, correction and release checks. Run the complete suite with npm test after installation.
+
+The release playground uses fixed fixtures in the portable version. Its local SDK snapshot generator, the one-file SDK test and a draft Jest example for module authors still need to run with the actual packages. The Jest example belongs to a wallet module project and is outside this starter’s test suite.
+
+The replay includes the older four recorded WDK outcomes. The results and timing below describe previous versions.
 
 ## Version 1.0.1 · 24 December 2026
 

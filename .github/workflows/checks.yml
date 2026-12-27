@@ -26,6 +26,7 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run check:recovery
       - run: npm test
       - run: npm run demo
       - name: Require a pause for index one and a match for index zero

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 · Review build
+
+- The release playground lets a reader repair three simulated app changes and download the check as one file. The verification notes distinguish browser fixtures from local SDK tests.
+- A draft example shows wallet module authors how to compare account lookups by index and path.
+
+- The Recovery Starter adds a fixed Bitcoin testnet check for two receiving addresses. Compare the current release with an update using the same inputs and expected results.
+- A three-file test can call a team's own recovery function. The adapter guide includes an intentional failure and the steps to verify the correction.
+- The workshop now ends with an integration inside the team's own test app. The interactive replay still uses the four recorded cases from December 2026.
+
+
 ## 1.0.1 · 24 December 2026
 
 - A tab left open across a server restart now pauses the simulated agent, clears progress and asks for a reload. The page also checks that a successful result agrees with the displayed account.

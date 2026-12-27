@@ -1,4 +1,4 @@
-// Decision order matters. Never accept two missing values as an identity match.
+// Decision order matters. Never accept two missing values as a reference match.
 export function decide (expected, actual) {
   if (!expected?.address || !expected.path || expected.network !== 'testnet') return 'NO_REFERENCE'
   if (!actual?.address || !actual.path || !actual.network) return 'NO_RECEIPT'

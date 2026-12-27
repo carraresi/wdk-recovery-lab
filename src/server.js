@@ -28,7 +28,7 @@ const server = createServer(async (req, res) => {
     const result = await lab.check(req.url.slice(7))
     send(200, JSON.stringify(result), 'application/json')
   } catch {
-    send(500, 'Check failed. Agent paused.')
+    send(500, 'Check failed. Recovery paused.')
   } finally { busy = false }
 })
 server.on('error', error => {
@@ -38,5 +38,5 @@ server.on('error', error => {
 server.listen(port, '127.0.0.1', () => {
   // PORT=0 lets tests ask the OS for an unused loopback port.
   origin = 'http://127.0.0.1:' + server.address().port
-  console.log('Recovery Lab  ' + origin + '   •   Ctrl+C ends the session.')
+  console.log('WDK Recovery Starter  ' + origin + '   •   Ctrl+C ends the session.')
 })
