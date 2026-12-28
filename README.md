@@ -1,20 +1,26 @@
 # WDK Recovery Starter
 
-From GitHub, clone this repository and run `npm ci --ignore-scripts --no-audit --no-fund`, then `npm run playground:fixture` to generate the ignored `dist/WDK-Release-Check.html`. A source ZIP is an alternative. The fixture is a simulation; the local Node checks use WDK.
+**Will your next update reopen the same Bitcoin account?**
 
-**Will your next app update reopen the same Bitcoin account?**
+A customer reinstalls your app on a new phone. The backup opens, but the new build selects address 1 instead of address 0. Both addresses look valid. Here’s how to catch the change before it reaches a customer.
 
-Suppose a customer reinstalls your app. The backup opens, but your new release starts at index 1 instead of 0. The address looks valid. Your app might now show an unfamiliar account. This starter helps you catch that change in a test build.
+## Start here
 
-[Run the check](#run-the-check) · [Use your own app](docs/ADOPT.md) · [Teach it](docs/WORKSHOP.md) · [Reproduce the DX audit](docs/REPRODUCE.md)
+- **[Try it in your browser](https://rodrigocarraresi.com/tether/WDK-Release-Check.html)** — Change one line in a simulation and see which test fails. No installation or wallet required.
+- **[Build it locally](docs/TUTORIAL.md)** — Run WDK with Node.js 24. Reproduce a broken update, check both addresses and connect the test to your own app.
+- **[Learn with your AI assistant](docs/TUTORIAL.md#learn-with-your-ai-assistant)** — Copy the prompt, predict the failure and ask your assistant to trace the result through the code. The [agent guide](AGENTS.md) explains the exercise and its limits.
+
+Use only the bundled public Bitcoin testnet data. Never enter a real backup or fund the example addresses.
+
+[Quick commands](#run-the-check) · [Integration guide](docs/ADOPT.md) · [Workshop](docs/WORKSHOP.md) · [DX audit](docs/REPRODUCE.md)
 
 ## Try the three release checks
 
-Open [WDK-Release-Check.html](dist/WDK-Release-Check.html) in a browser. Edit one line and rerun the comparison. A fixed index can pass the first check and fail the second. A cache can return the wrong address even when a path matches. The browser runs the actual comparison against public fixtures. The code on screen is a simplified illustration.
+In the [playground](https://rodrigocarraresi.com/tether/WDK-Release-Check.html), edit one line and rerun the comparison. A fixed index can pass the first check and fail the second. A cache can return the wrong address even when a path matches. The browser runs the comparison against public fixtures. The code on screen illustrates the setting that changed.
 
 Choose **Use the test** to save a standalone Node.js test. Its adapter calls WDK. If you are implementing a new wallet module, the [draft Jest example](docs/WDK-Wallet-Factory-Example.md) checks index and path lookups separately. These tests need a local SDK run.
 
-After installing dependencies, run `npm run playground` to generate `dist/WDK-Release-Check-SDK.html` using a snapshot of both addresses derived by the installed WDK. If the real addresses differ, generation stops. The resulting page replays those outputs. The browser never requests wallet data. Rebuild the portable simulation with `npm run playground:fixture`.
+After installing dependencies, run `npm run playground` to generate `dist/WDK-Release-Check-SDK.html` using a snapshot of both addresses derived by the installed WDK. If the real addresses differ, generation stops. The resulting page replays those outputs. The browser never requests wallet data. For an offline simulation, run `npm run playground:fixture` and open `dist/WDK-Release-Check.html`. The starter ZIP from the [sample app](https://rodrigocarraresi.com/tether/#sample) already includes this file.
 
 ## Why I built it
 
@@ -24,7 +30,7 @@ This independent Bitcoin example teaches the release check behind those stories.
 
 ## Run the check
 
-Use a current Node.js 24 release with npm. Open the cloned repository or extracted source ZIP directory containing package.json and install the locked dependencies.
+Follow the [full tutorial](docs/TUTORIAL.md) for setup and troubleshooting. If you already have the project, open the folder containing `package.json` and use Node.js 24 with npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -68,7 +74,7 @@ The interactive exercise [restarts a wallet worker](src/lab.js) while its coordi
 
 ## Scope and verification
 
-Use only the supplied public fixtures and disposable accounts. Never fund them or enter real wallet data. The examples do not contact a blockchain, sign payments, verify ownership, recover a lost phone or implement cloud backup. A match is only as trustworthy as the reference: establish its provenance and protect its integrity independently. A match does not prove ownership, control, historical balances, or production readiness. Two matching addresses cannot establish access to every account. Review and protect the real recovery flow separately.
+Use only the supplied public fixtures and disposable accounts. Never fund them or enter real wallet data. The examples do not contact a blockchain, sign payments, verify ownership, recover a lost phone or implement cloud backup. Check the source of each reference and protect it independently. A match does not prove ownership, control, historical balances, or production readiness. Two matching addresses cannot establish access to every account. Review and protect the real recovery flow separately.
 
 Run `npm test` for the project tests after installation. Run `npm run audit:dx` separately to reproduce five findings with a locked npm fixture. That audit includes expected failures and needs npm access. See [verification notes](docs/VERIFICATION.md), the [integration log](docs/INTEGRATION.md) and the [changelog](CHANGELOG.md).
 

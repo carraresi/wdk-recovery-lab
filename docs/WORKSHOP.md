@@ -5,7 +5,7 @@ Bring a test build and a teammate who can try the instructions independently. Us
 | Time | Exercise | Evidence |
 | --- | --- | --- |
 | 0–5 min | Describe the last wallet update that worried your team. | Write down the release decision and its owner. |
-| 5–15 min | Follow the [tutorial](../README.md). Run the changed settings first. | Record the first failure, elapsed time and any help. |
+| 5–15 min | Follow the [tutorial](TUTORIAL.md). Run the changed settings first. | Record the first failure, elapsed time and any help. |
 | 15–25 min | Restore the expected index and check both addresses. | Show the failing and passing results. Explain what each tells you. |
 | 25–45 min | Connect the [three files](ADOPT.md) to your application. | Run the check against your own build or identify the first missing dependency. |
 | 45–55 min | Ask a second engineer to try without coaching. | Record independent completion, assistance, unfinished or untested. |
