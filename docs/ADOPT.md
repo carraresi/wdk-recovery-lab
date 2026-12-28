@@ -1,5 +1,7 @@
 # Will an update open the same Bitcoin accounts?
 
+This Bitcoin testnet check catches a silent change to a receiving address before an app update ships. A neobank can apply the same test to BTC and to USD₮ accounts on EVM, Solana and TRON, with separate reference addresses for each network.
+
 A fintech ships an update. The backup still opens, but the app now selects index 1 for a customer who used index 0. Both addresses look valid. This test catches the change before the team sends the build to a pilot user.
 
 The [four-case demo](../README.md) compares a fresh account with a recovery attempt in the same session. That can miss an SDK change if both sides start deriving the same new address. The three files in [recovery-check](../src/recovery-check/) compare the installed code with two fixed, independently calculated Bitcoin testnet addresses. Run the same test on the current release and the proposed update.
@@ -86,3 +88,18 @@ The input is the public, 16-byte [BIP-32 test vector 1](https://bips.dev/32/#tes
 | `m/84'/1'/0'/0/1` | `tb1q3jeqwzg70pfkc9k4pvynlmfjlrrghp0c0hkeq0` |
 
 A pass covers those two derivations. It says nothing about a real device replacement, access to a cloud backup, the user's identity, historical balances, signing permissions or other wallet paths. For a different chain or a product that deliberately uses a different path, agree on independent public test vectors for that product before using this pattern.
+
+## Extending this check to USD₮ / EVM
+
+For a standard EVM account that receives USD₮, compare the wallet address. The token contract has a separate address. In your app’s test suite, set up an offline [`@tetherto/wdk-wallet-evm` manager](https://docs.wdk.tether.io/sdk/wallet-modules/wallet-evm/api-reference/) as `wallet` with a public test fixture. Save two independently verified, checksummed addresses in `expected`.
+
+```js
+import assert from 'node:assert/strict'
+
+for (const index of [0, 1]) {
+  const account = await wallet.getAccount(index)
+  assert.equal(await account.getAddress(), expected[index])
+}
+```
+
+Run this example against both builds with the same fixture and references. Dispose of the accounts and manager in test teardown. Check the chain ID and path separately. This illustration sits outside the starter’s 29 tests and makes no token transfer.
