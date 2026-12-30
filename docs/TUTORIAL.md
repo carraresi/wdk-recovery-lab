@@ -13,7 +13,7 @@ Use Node.js 24 and npm. Git is optional if you have the starter ZIP. Use only th
 To use the ZIP, extract it and open the folder containing `package.json`. To start from GitHub instead, run these commands.
 
 ```sh
-git clone https://github.com/carraresi/wdk-recovery-lab.git
+git clone --branch v1.1.0 https://github.com/carraresi/wdk-recovery-lab.git
 cd wdk-recovery-lab
 ```
 

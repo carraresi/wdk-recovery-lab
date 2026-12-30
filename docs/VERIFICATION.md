@@ -1,8 +1,8 @@
 # WDK Recovery Lab verification
 
-## Developer tool review · Unreleased
+## Developer tool review · 1.1.0
 
-Baseline at `5c73348`, Node 24.22.3 and npm 11.19.1. The clean worktree installed 123 packages in about five seconds with a writable npm cache. The first attempt failed because this environment's default cache directory was read-only. All 29 original tests passed. A second clean install used the cached lockfile dependencies. The revised suite passed 50 tests with no skips. Node 22 and hosted CI remain unverified for this revision.
+Baseline at `5c73348`, Node 24.22.3 and npm 11.19.1. The clean worktree installed 123 packages in about five seconds with a writable npm cache. The first attempt failed because this environment's default cache directory was read-only. All 29 original tests passed. A second clean install used the cached lockfile dependencies. The revised suite passed 50 tests with no skips. A fresh install with Node 22.24.0 and npm 10.9.11 also passed all 50 tests with no skips and reproduced the five DX observations. These are local results.
 
 ### Test review
 
@@ -19,7 +19,7 @@ The other 15 new tests cover the report and wallet bridge, including an unavaila
 
 ### Versions and distribution
 
-The latest repository tag at review was v1.0.1. Package metadata remains at 1.1.0 (review build), with publication disabled. The npm latest tags observed for Core and BTC matched the installed beta.24 and beta.19, respectively. The base wallet resolved to beta.28. Keep the audit fixture's deliberate version conflict separate. The project recommends Node 24, pins 24.24.0 in .nvmrc and declares a minimum of 22.16.0. No release or dependency update was performed.
+The previous release was v1.0.1. Package metadata is 1.1.0, with npm publication disabled. The npm latest tags observed for Core and BTC matched the installed beta.24 and beta.19, respectively. The base wallet resolved to beta.28. Keep the audit fixture's deliberate version conflict separate. The project recommends Node 24, pins 24.24.0 in .nvmrc and declares a minimum of 22.16.0. No dependency update was required.
 
 ### Browser exercise
 

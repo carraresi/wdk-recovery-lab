@@ -6,7 +6,7 @@ An independent developer tool by [Rodrigo Carraresi](https://github.com/carrares
 
 ## First run
 
-From the project root with Node.js 24 and npm, run
+Use Node.js 24 and npm. The [v1.1.0 release](https://github.com/carraresi/wdk-recovery-lab/releases/tag/v1.1.0) includes the standalone playground and the four-case replay. From the project root, run
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -93,7 +93,7 @@ The interactive exercise [restarts a wallet worker](src/lab.js) while its coordi
 
 Use only the supplied public fixtures and disposable accounts. Never fund them or enter real wallet data. The examples do not contact a blockchain, sign payments, verify ownership, recover a lost phone or implement cloud backup. Check the source of each reference and protect it independently. A match does not prove ownership, control, historical balances, or production readiness. Two matching addresses cannot establish access to every account. Review and protect the real recovery flow separately.
 
-Run `npm test` after installation. [GitHub Actions](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) passed the original 29 tests on Node.js 22 and 24. Run `npm run audit:dx` separately to reproduce five findings with a locked npm fixture. That audit includes expected failures and needs npm access. See [verification notes](docs/VERIFICATION.md), the [integration log](docs/INTEGRATION.md) and the [changelog](CHANGELOG.md).
+Run `npm test` after installation. All 50 tests passed locally on Node 22.24.0 and 24.22.3. [GitHub Actions](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) passed the original 29 tests on Node.js 22 and 24. Run `npm run audit:dx` separately to reproduce five findings with a locked npm fixture. That audit includes expected failures and needs npm access. See [verification notes](docs/VERIFICATION.md), the [integration log](docs/INTEGRATION.md) and the [changelog](CHANGELOG.md).
 
 Rodrigo Carraresi designed the exercise. OpenAI Codex built it with Node.js 24 and Tether WDK. The first four cases passed at **4 min 08 s**. The original package check finished at **15 min 15 s**. Both times exclude prior research and later revisions. This is an independent educational project.
 
