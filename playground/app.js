@@ -50,8 +50,8 @@ function setup(i){
  edit.onchange=()=>{
   choices[scene]=edit.value;solved[scene]=false;progress()
   $('proof').className='proof pending';$('badge').textContent='Needs a rerun'
-  $('status').textContent='Code changed';$('explain').textContent='Run the check again to refresh the results above.'
-  $('next').hidden=true;$('run').focus({preventScroll:true})
+  $('status').textContent='Code changed';$('explain').textContent='Run the check again to compare the new selection.'
+  $('next').hidden=true;$('inspect').open=false
  }
  const body=i===2?['  const a = await open(index)','  const address = cache[?]','  return { ...a, address }']:['  const selected = ?','  const a = await open(selected)','  return a']
  const lines=['async function restore(index) {',...body,'}']
@@ -123,6 +123,7 @@ $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('commands').textContent);$('copy').textContent='Copied'}
  catch{const range=document.createRange();range.selectNodeContents($('commands'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);$('copy').textContent='Commands selected. Copy to continue.'}
 }
+$('source').textContent=snapshot?'SDK replay':'Simulation'
 $('mode').textContent=snapshot?'Local SDK snapshot':'Browser simulation'
-$('scope').textContent=snapshot?'WDK generated both references locally. This page replays them.':'The comparison runs here on fixed data. The downloaded test runs WDK.'
+$('scope').textContent=snapshot?'This page compares recorded WDK results with independent references.':'The comparison runs here on fixed data. The downloaded test runs WDK.'
 setup(0)

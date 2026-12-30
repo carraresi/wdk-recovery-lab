@@ -1,12 +1,21 @@
-# WDK Recovery Starter
+# WDK Recovery Lab
 
-This Bitcoin testnet check catches a silent change to a receiving address before an app update ships. A neobank can apply the same test to BTC and to USD₮ accounts on EVM, Solana and TRON, with separate reference addresses for each network.
+Will a wallet update reopen the same Bitcoin accounts? Run two offline Bitcoin testnet checks against fixed references. Compare the network, derivation path and full receiving address at indices 0 and 1.
 
-**Will your next update reopen the same Bitcoin account?**
+An independent developer tool by [Rodrigo Carraresi](https://github.com/carraresi) · [MIT](LICENSE) · [Integration guide](docs/REPORT.md) · [Reproducible WDK findings](docs/REPRODUCE.md)
 
-A customer reinstalls your app on a new phone. The backup opens, but the new build selects address 1 instead of address 0. Both addresses look valid. Here’s how to catch the change before it reaches a customer.
+## First run
 
-[WDK Recovery Starter on GitHub](https://github.com/carraresi/wdk-recovery-lab) · **[Teach it · Workshop guide](docs/WORKSHOP.md)**
+From the project root with Node.js 24 and npm, run
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+node scripts/check-recovery.js --json
+```
+
+Expect a verified WDK control and a null candidate. To see the difference, run `node scripts/check-recovery.js --json --changed`. The simulated app requests the wrong index. The control still passes and the candidate returns `PATH_CHANGED` at index 0 (exit 1).
+
+**Test your wallet** with the [offline bridge](examples/wallet.mjs) and [CI report guide](docs/REPORT.md). Keep the Lab adapter intact for this workflow. For a standalone test inside your project, use the [three-file starter](docs/ADOPT.md). The local package keeps its original name, `wdk-recovery-starter`. No npm publication is required.
 
 ## Start here
 
@@ -53,7 +62,7 @@ Expect `VERIFIED` and exit 0. The check compares the network, path and full addr
 
 ## Add it to your release checks
 
-Copy [src/recovery-check/](src/recovery-check/) to `test/recovery-check/` in your project. Connect [adapter.mjs](src/recovery-check/adapter.mjs) to the function your app uses to restore a Bitcoin test account. Keep the expected values fixed for both builds. The default adapter checks the WDK packages directly.
+For a standalone test, copy [src/recovery-check/](src/recovery-check/) to `test/recovery-check/` in your project. Connect [adapter.mjs](src/recovery-check/adapter.mjs) to the function your app uses to restore a Bitcoin test account. Keep the expected values fixed for both builds. The default adapter checks the WDK packages directly.
 
 ```sh
 node --test test/recovery-check/recovery.test.mjs
@@ -63,7 +72,7 @@ Follow [the integration guide](docs/ADOPT.md) to make the test fail on purpose i
 
 ### Extending this check to USD₮ / EVM
 
-An EVM wallet receiving USD₮ needs its own fixed addresses. The [EVM example at the end of the tutorial](docs/TUTORIAL.md) compares the receiving account at two indices. The 29 starter tests cover the Bitcoin exercise only.
+An EVM wallet receiving USD₮ needs its own fixed addresses. The [EVM example at the end of the tutorial](docs/TUTORIAL.md) compares the receiving account at two indices. The automated suite covers Bitcoin only.
 
 ## Explore four recovery outcomes
 
@@ -84,8 +93,12 @@ The interactive exercise [restarts a wallet worker](src/lab.js) while its coordi
 
 Use only the supplied public fixtures and disposable accounts. Never fund them or enter real wallet data. The examples do not contact a blockchain, sign payments, verify ownership, recover a lost phone or implement cloud backup. Check the source of each reference and protect it independently. A match does not prove ownership, control, historical balances, or production readiness. Two matching addresses cannot establish access to every account. Review and protect the real recovery flow separately.
 
-Run `npm test` after installation. [GitHub Actions](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) passed all 29 tests on Node.js 22 and 24. Run `npm run audit:dx` separately to reproduce five findings with a locked npm fixture. That audit includes expected failures and needs npm access. See [verification notes](docs/VERIFICATION.md), the [integration log](docs/INTEGRATION.md) and the [changelog](CHANGELOG.md).
+Run `npm test` after installation. [GitHub Actions](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) passed the original 29 tests on Node.js 22 and 24. Run `npm run audit:dx` separately to reproduce five findings with a locked npm fixture. That audit includes expected failures and needs npm access. See [verification notes](docs/VERIFICATION.md), the [integration log](docs/INTEGRATION.md) and the [changelog](CHANGELOG.md).
 
 Rodrigo Carraresi designed the exercise. OpenAI Codex built it with Node.js 24 and Tether WDK. The first four cases passed at **4 min 08 s**. The original package check finished at **15 min 15 s**. Both times exclude prior research and later revisions. This is an independent educational project.
 
 [Contribute](CONTRIBUTING.md) · [Report a sensitive issue](SECURITY.md) · [Font licenses](public/fonts/)
+
+## Reuse
+
+Keep the [MIT notice](LICENSE) with copies of the project code, including the standalone starter. The bundled [fonts](public/fonts/) retain their SIL Open Font Licenses. WDK Core and the Bitcoin module use Apache-2.0. Review dependency licenses before redistribution.

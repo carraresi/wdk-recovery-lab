@@ -20,13 +20,15 @@ export async function checkRecovery (derive) {
     const seed = Uint8Array.from({ length: 16 }, (_, i) => i)
     let account
     try {
-      account = await derive({ seed, index })
+      const result = await derive({ seed, index })
+      // Snapshot lazy fields inside the same error boundary as the adapter.
+      account = { network: result?.network, path: result?.path, address: result?.address }
     } catch {
       throw new RecoveryError('DERIVATION_FAILED', index)
     } finally {
       seed.fill(0)
     }
-    if (!account?.network || !account.path || !account.address) {
+    if (Object.values(account).some(value => typeof value !== 'string' || !value.trim())) {
       throw new RecoveryError('INCOMPLETE_RESULT', index)
     }
     if (account.network !== 'testnet') throw new RecoveryError('NETWORK_CHANGED', index)

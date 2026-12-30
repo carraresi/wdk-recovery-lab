@@ -1,4 +1,33 @@
-# Recovery Starter verification
+# WDK Recovery Lab verification
+
+## Developer tool review · Unreleased
+
+Baseline at `5c73348`, Node 24.22.3 and npm 11.19.1. The clean worktree installed 123 packages in about five seconds with a writable npm cache. The first attempt failed because this environment's default cache directory was read-only. All 29 original tests passed. A second clean install used the cached lockfile dependencies. The revised suite passed 50 tests with no skips. Node 22 and hosted CI remain unverified for this revision.
+
+### Test review
+
+| Original suite | Count | Review and follow-up |
+| --- | ---: | --- |
+| tests/policy.test.js | 12 | Preserved decision order, missing references, receipt checks and full address comparison. |
+| tests/recovery-check.test.js | 8 | R5, lines 35–51 in the baseline. Checks such as `assert.equal(err.code, code)` missed message drift. Added exact message and index assertions. R11, malformed receipts and throwing getters had no coverage. Five new cases failed before the comparator fix. A sixth pins a cached second lookup. |
+| tests/integration/module.test.js | 6 | Kept disposable accounts, real workers and revocation. Timing and random addresses vary. Fixed vectors live in the separate check. |
+| tests/integration/recovery-cli.test.js | 1 | R1, lines 11 and 14. Replaced prefix checks such as `assert.match(original.stdout, /^VERIFIED /)` with exact output comparisons. |
+| tests/integration/session.test.js | 1 | Kept process restart, missing and stale IDs, reload and successful retry. |
+| src/recovery-check/recovery.test.mjs | 1 | Retained both real WDK lookups against fixed references. |
+
+The other 15 new tests cover the report and wallet bridge, including an unavailable control, skipped candidate and invalid API usage. See [the executable assertions](../tests/integration/report.test.js). The original text CLI and index regression exercise each returned 1 for the changed index and 0 for the correction. The demo paused three cases and prepared one statement. The five [SDK observations](REPRODUCE.md) reproduced separately. The comparator fixes belong to the Lab.
+
+### Versions and distribution
+
+The latest repository tag at review was v1.0.1. Package metadata remains at 1.1.0 (review build), with publication disabled. The npm latest tags observed for Core and BTC matched the installed beta.24 and beta.19, respectively. The base wallet resolved to beta.28. Keep the audit fixture's deliberate version conflict separate. The project recommends Node 24, pins 24.24.0 in .nvmrc and declares a minimum of 22.16.0. No release or dependency update was performed.
+
+### Browser exercise
+
+Chromium ran all three scenarios at 1280 px with the WDK snapshot and at 390 px with the simulation. The downloaded test passed locally. The four recovery outcomes passed in the live lab and replay. A stale tab paused after restart and keyboard reload restored the session. Browser policy blocked file URLs, so automation loaded generated HTML directly. Run [playground.py](qa/playground.py) after generating both pages, and [ui.py](qa/ui.py) with the local server and replay available.
+
+The original playground kept the previous comparison visible after an edit (playground/app.js, change handler near line 50). It now hides the ledger and details until rerun. The header identifies replay or simulation before the first action. Check both by editing a passing selection and running it again.
+
+Estimated usability review, 20/24. Task flow 4/4 for the three repairs and download, accuracy 4/4 for explicit replay labels and independent references, platform fit 3/4 for responsive widths without device testing, states and input 3/4 for keyboard and pointer checks without touch, accessibility 3/4 for labeled controls and live results without a screen reader test, identity 3/4 for consistent Lab branding with legacy Starter materials. First-time completion, Clavis compatibility and real-device recovery remain unmeasured.
 
 ## Version 1.1.0 review, 27 December 2026
 

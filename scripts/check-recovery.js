@@ -1,9 +1,15 @@
+import { recoveryReport } from '../src/report.js'
 import { checkRecovery, RecoveryError } from '../src/recovery-check/check.mjs'
 
 const args = process.argv.slice(2)
 const changed = args.length === 1 && args[0] === '--changed'
-if (args.length && !changed) {
-  console.error('Usage: npm run check:recovery [-- --changed]')
+if (args.includes('--json') && new Set(args).size === args.length &&
+    args.every(arg => ['--changed', '--json'].includes(arg))) {
+  const report = await recoveryReport({ changed: args.includes('--changed') })
+  console.log(JSON.stringify(report))
+  process.exitCode = report.exitCode
+} else if (args.length && !changed) {
+  console.error('Usage: npm run check:recovery [-- [--changed] [--json]]')
   process.exitCode = 2
 } else {
   try {

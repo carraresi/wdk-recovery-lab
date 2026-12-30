@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- WDK Recovery Lab adds a JSON control and candidate report, a wallet bridge and a proposed Clavis pilot. The standalone Recovery Starter remains available.
+- The comparator rejects malformed fields and suppresses exceptions from receipt getters. The playground hides stale comparisons after an edit.
+- Added an MIT notice for project code. Package version and WDK pins remain unchanged.
+
 ## 1.1.0 · Review build
 
 - The release playground lets a reader repair three simulated app changes and download the check as one file. The verification notes distinguish browser fixtures from local SDK tests.

@@ -70,7 +70,7 @@ npm run check:recovery
 npm test
 ```
 
-The [verified run](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) passed all 29 tests on Node.js 22 and 24. The HTTP test needs permission to start a local server.
+The [verified run](https://github.com/carraresi/wdk-recovery-lab/actions/runs/52143207628) passed the original 29 tests on Node.js 22 and 24. The HTTP test needs permission to start a local server.
 
 For your own app, copy `src/recovery-check/` to `test/recovery-check/`. Connect `adapter.mjs` to the restore function your app calls. Return the network, path and full address it actually used. In a test branch, force index 1, confirm the failure, then pass the requested index again.
 
@@ -98,7 +98,7 @@ for (const index of [0, 1]) {
 }
 ```
 
-Run this example against both builds with the same fixture and references. Dispose of the accounts and manager in test teardown. Check the chain ID and path separately. This illustration sits outside the starter’s 29 tests and makes no token transfer.
+Run this example against both builds with the same fixture and references. Dispose of the accounts and manager in test teardown. Check the chain ID and path separately. This illustration sits outside the Bitcoin test suite and makes no token transfer.
 
 ## Facilitator notes for a 60-minute session
 

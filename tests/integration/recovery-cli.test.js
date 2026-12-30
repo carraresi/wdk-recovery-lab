@@ -8,8 +8,9 @@ test('the simulated update fails and the original settings pass in separate proc
   const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 15000 })
   const changed = run('--changed')
   assert.equal(changed.status, 1, changed.stderr)
-  assert.match(changed.stderr, /^PATH_CHANGED at index 0/)
+  assert.equal(changed.stderr, "PATH_CHANGED at index 0 (expected m/84'/1'/0'/0/0)\n" +
+    'Check the adapter and the app settings before changing the saved expectations.\n')
   const original = run()
   assert.equal(original.status, 0, original.stderr)
-  assert.match(original.stdout, /^VERIFIED /)
+  assert.equal(original.stdout, 'VERIFIED  Bitcoin testnet indices 0 and 1 match both saved paths and full addresses.\n')
 })

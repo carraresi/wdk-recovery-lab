@@ -36,6 +36,7 @@ for (const [label, derive, code, index] of [
       assert.ok(err instanceof RecoveryError)
       assert.equal(err.code, code)
       assert.equal(err.index, index)
+      assert.equal(err.message, `${code} at index ${index} (expected m/84'/1'/0'/0/${index})`)
       return true
     })
   })
@@ -47,9 +48,32 @@ test('clears mutable input and keeps the adapter exception out of CI logs', asyn
     bytes = seed
     throw new Error('internal adapter details')
   }), err => {
+    assert.ok(err instanceof RecoveryError)
+    assert.equal(err.message, "DERIVATION_FAILED at index 0 (expected m/84'/1'/0'/0/0)")
+    assert.equal(err.index, 0)
     assert.equal(err.code, 'DERIVATION_FAILED')
     assert.doesNotMatch(err.stack, /internal adapter details/)
     return true
   })
   assert.deepEqual(bytes, new Uint8Array(16))
+})
+
+for (const [field, value] of [['network', true], ['path', 1], ['address', ['cached']], ['address', '  ']]) {
+  test(`rejects malformed ${field} (${JSON.stringify(value)}) as incomplete`, async () => {
+    await assert.rejects(checkRecovery(() => ({ ...testAccount(0), [field]: value })),
+      new RecoveryError('INCOMPLETE_RESULT', 0))
+  })
+}
+
+test('reads an adapter receipt once and hides errors from lazy fields', async () => {
+  await assert.rejects(checkRecovery(() => ({
+    ...testAccount(0),
+    get address () { throw new Error('private adapter details') }
+  })), new RecoveryError('DERIVATION_FAILED', 0))
+})
+
+test('catches an address cached from index zero even when the second path is correct', async () => {
+  await assert.rejects(checkRecovery(({ index }) => ({
+    ...testAccount(index), address: testAccount(0).address
+  })), new RecoveryError('ADDRESS_CHANGED', 1))
 })
