@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-NONCE'; style-src 'nonce-NONCE'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Would you ship this update? · WDK Recovery Starter</title>
+<title>Would you ship this update? · WDK Recovery Lab</title>
 <style nonce="NONCE">/*CSS*/</style></head>
 <body><div class="wrap">
-<header><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><path d="M10 7v18m0-7c0-6 11 1 11-9v-2"/><circle cx="21" cy="22" r="2.7"/></svg>WDK Recovery Starter</div><button id="learn">Use the test <span>↗</span></button></header>
-<main><div class="intro"><div><div class="micro">Bitcoin testnet &nbsp; / &nbsp; Release review</div><h1>Would you <em>ship</em> this update?</h1>
+<header><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><path d="M10 7v18m0-7c0-6 11 1 11-9v-2"/><circle cx="21" cy="22" r="2.7"/></svg>WDK Recovery Lab</div><button id="learn">Use the test <span>↗</span></button></header>
+<main><div class="intro"><div><div class="micro">Bitcoin testnet &nbsp; / &nbsp; <span id="source">Simulation</span></div><h1>Would you <em>ship</em> this update?</h1>
 <p>The wallet opens after an update. Check whether your customer gets the same addresses back.</p></div>
 <div class="score"><div class="micro" id="score">0 of 3 fixed</div><div class="progress" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <nav aria-label="Choose a scenario"><button data-scene="0" aria-pressed="true"><small>01</small>First address</button><button data-scene="1" aria-pressed="false"><small>02</small>Second address</button><button data-scene="2" aria-pressed="false"><small>03</small>Cached address</button></nav>
@@ -28,11 +28,11 @@
 <details id="inspect"><summary>Inspect full addresses and paths</summary><div id="trace"></div></details></section></div>
 </main>
 <footer><div><b id="mode">Browser simulation</b> · <span id="scope"></span> Public fixtures only. Never fund these addresses.</div><span>Rodrigo Carraresi &nbsp; / &nbsp; Independent demo</span></footer></div>
-<dialog id="guide" aria-labelledby="guideTitle"><div class="dialogTop"><span class="micro">WDK Recovery Starter</span><button id="close">Close ×</button></div><h2 id="guideTitle">Keep the check in your app.</h2>
-<p>One SDK update broke address generation for Shiga on Solana. Its team now checks known addresses before deployment. This exercise applies that lesson to Bitcoin testnet.</p>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="dialogTop"><span class="micro">WDK Recovery Lab</span><button id="close">Close ×</button></div><h2 id="guideTitle">Keep the check in your app.</h2>
+<p>Shiga reported that a dependency change disrupted Solana address generation. Its team now checks known addresses before deployment. This exercise applies that lesson to Bitcoin testnet.</p>
 <p>Download a single Node.js test. It includes two fixed public references and an adapter that calls WDK. In an empty folder with Node 24, save the file, install the packages and run the test.</p>
 <a class="download" download="recovery.test.mjs" id="download">Download recovery.test.mjs ↓</a>
-<pre id="commands">npm install --ignore-scripts @tetherto/wdk@1.0.0-beta.24 @tetherto/wdk-wallet-btc@1.0.0-beta.19
+<pre id="commands">npm install --save-exact --ignore-scripts @tetherto/wdk@1.0.0-beta.24 @tetherto/wdk-wallet-btc@1.0.0-beta.19
 node --test recovery.test.mjs</pre><button id="copy">Copy commands</button>
 <p>This preview uses fixed public data. The actual SDK test still needs a local run.</p><p>Replace <code>deriveTestAccount</code> with your app’s testnet recovery function. Run the test against both the current and the proposed build. Deliberately select index 1 once to confirm it fails. Keep the expected results fixed.</p>
 <details><summary>What this check covers</summary><p>A pass covers two public addresses on one network. It cannot prove ownership, restore a device, verify a backup or establish that an update is safe to ship. A different wallet module needs its own reference values.</p></details>

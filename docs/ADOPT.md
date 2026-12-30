@@ -23,11 +23,11 @@ npm run check:recovery
 
 Expect exit 0 and `VERIFIED`. With the original settings, both account paths and both full addresses should match. Testing the second index also catches an implementation that always returns index 0.
 
-If you cannot install packages yet, run `node --test tests/recovery-check.test.js` from the starter. Those eight tests use sample responses to exercise the comparison logic. They do not run WDK or validate an integration.
+If you cannot install packages yet, run `node --test tests/recovery-check.test.js` from the starter. Those tests use sample responses to exercise the comparison logic. They do not run WDK or validate an integration.
 
 ## 2. Put the check in your app
 
-Copy the entire [src/recovery-check](../src/recovery-check/) directory into your app's test folder. Keep the three files together.
+For separate WDK and application results, use the [report workflow](REPORT.md) instead. For this standalone workflow, include the [MIT notice](../LICENSE) in your project. Copy the entire [src/recovery-check](../src/recovery-check/) directory into your app's test folder. Keep the three files together.
 
 | File | What to do |
 | --- | --- |
@@ -102,4 +102,4 @@ for (const index of [0, 1]) {
 }
 ```
 
-Run this example against both builds with the same fixture and references. Dispose of the accounts and manager in test teardown. Check the chain ID and path separately. This illustration sits outside the starter’s 29 tests and makes no token transfer.
+Run this example against both builds with the same fixture and references. Dispose of the accounts and manager in test teardown. Check the chain ID and path separately. This illustration sits outside the Bitcoin test suite and makes no token transfer.

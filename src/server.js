@@ -38,5 +38,5 @@ server.on('error', error => {
 server.listen(port, '127.0.0.1', () => {
   // PORT=0 lets tests ask the OS for an unused loopback port.
   origin = 'http://127.0.0.1:' + server.address().port
-  console.log('WDK Recovery Starter  ' + origin + '   •   Ctrl+C ends the session.')
+  console.log('WDK Recovery Lab  ' + origin + '   •   Ctrl+C ends the session.')
 })

@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.1.0 · Review build
+## 1.1.0 · Wallet recovery checks
+
+- WDK Recovery Lab adds a JSON control and candidate report, a wallet bridge and a proposed Clavis pilot. The standalone Recovery Starter remains available.
+- The comparator rejects malformed fields and suppresses exceptions from receipt getters. The playground hides stale comparisons after an edit.
+- Added an MIT notice for project code. The WDK pins remain unchanged.
+
+- All 50 tests passed on Node 22.24.0 and 24.22.3. The five onboarding observations reproduced on both runtimes. Clavis Wallet compatibility remains unverified.
 
 - The release playground lets a reader repair three simulated app changes and download the check as one file. The verification notes distinguish browser fixtures from local SDK tests.
 - A draft example shows wallet module authors how to compare account lookups by index and path.

@@ -18,10 +18,11 @@ const styles=read('playground/ui.css').replace(/URL\((\w+)\)/g,(_,n)=>'url(data:
 const check=read('src/recovery-check/check.mjs').replaceAll('export ','')
 const adapter=read('src/recovery-check/adapter.mjs').replaceAll('export ','')
 const test=read('src/recovery-check/recovery.test.mjs').split('\n').filter(x=>!x.includes("from './")).join('\n')
-const testFile=['// WDK Recovery Starter. Node.js 24. Run with node --test recovery.test.mjs','// npm install --ignore-scripts @tetherto/wdk@1.0.0-beta.24 @tetherto/wdk-wallet-btc@1.0.0-beta.19',check,adapter,test].join('\n')
+const license=read('LICENSE')
+const testFile=['/*\n'+license+'*/','// WDK Recovery Lab. Node.js 24. Run with node --test recovery.test.mjs','// npm install --ignore-scripts @tetherto/wdk@1.0.0-beta.24 @tetherto/wdk-wallet-btc@1.0.0-beta.19',check,adapter,test].join('\n')
 const encode=x=>JSON.stringify(x).replaceAll('<','\\u003c')
 const code=[check,'const snapshot='+encode(snapshot),'const moduleFile='+encode(read('docs/WDK-Wallet-Factory-Example.md')),'const testFile='+encode(testFile),read('playground/app.js')].join('\n')
-const licenses=['dm-sans','dm-mono','lora'].map(n=>read('public/fonts/'+n+'-OFL.txt')).join('\n').replaceAll('--','- -')
+const licenses=license+['dm-sans','dm-mono','lora'].map(n=>read('public/fonts/'+n+'-OFL.txt')).join('\n').replaceAll('--','- -')
 const html=read('playground/index.html').replaceAll('NONCE',randomBytes(18).toString('base64')).replace('/*CSS*/',()=>styles).replace('/*JS*/',()=>code).replace('LICENSES',()=>licenses)
 mkdirSync(file('dist/'),{recursive:true})
 const path=simulation?'dist/WDK-Release-Check.html':'dist/WDK-Release-Check-SDK.html'
