@@ -7,9 +7,9 @@
 <body><div class="wrap">
 <header><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><path d="M10 7v18m0-7c0-6 11 1 11-9v-2"/><circle cx="21" cy="22" r="2.7"/></svg>WDK Recovery Lab</div><button id="learn">Use the test <span>↗</span></button></header>
 <main><div class="intro"><div><div class="micro">Bitcoin testnet &nbsp; / &nbsp; <span id="source">Simulation</span></div><h1>Would you <em>ship</em> this update?</h1>
-<p>The wallet opens after an update. Check whether your customer gets the same addresses back.</p></div>
+<p>Your customer restores a wallet on a new phone. The backup opens, but the app shows a different Bitcoin address. <a href="#why-wdk">Why I chose WDK for this check ↓</a></p></div>
 <div class="score"><div class="micro" id="score">0 of 3 fixed</div><div class="progress" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
-<nav aria-label="Choose a scenario"><button data-scene="0" aria-pressed="true"><small>01</small>First address</button><button data-scene="1" aria-pressed="false"><small>02</small>Second address</button><button data-scene="2" aria-pressed="false"><small>03</small>Cached address</button></nav>
+<nav id="exercise" tabindex="-1" aria-label="Choose a scenario"><button data-scene="0" aria-pressed="true"><small>01</small>First address</button><button data-scene="1" aria-pressed="false"><small>02</small>Second address</button><button data-scene="2" aria-pressed="false"><small>03</small>Cached address</button></nav>
 <div class="board"><section class="editor"><div class="paneltop"><span class="micro">01 &nbsp; / &nbsp; Review the code</span><button id="reset">↺ Reset</button></div>
 <h2 id="challenge">The app ignores the first address.</h2><p id="brief"></p>
 <div class="file" title="Simplified app code. The open function reads one test account."><div class="filename"><span>restore.js</span><small>Editable line</small></div>
@@ -26,6 +26,37 @@
 <div id="result" role="status" aria-live="polite"><div id="status" class="micro"></div><p id="explain"></p></div>
 <button id="next" hidden>Next scenario →</button>
 <details id="inspect"><summary>Inspect full addresses and paths</summary><div id="trace"></div></details></section></div>
+<article id="why-wdk" aria-labelledby="why-title" tabindex="-1">
+<div class="byline"><span class="micro">Engineering notes</span><span>By Rodrigo Carraresi</span></div>
+<div class="reason">
+<h2 id="why-title">Why I test recovery on every release</h2>
+<div>
+<p>Imagine a neobank ships a new app every week. A customer replaces their phone a year after creating a wallet. They restore straight into the latest build, skipping every update in between. Which receiving address will the app show them?</p>
+<p>A fintech team might change how the app saves the selected account, migrate a local cache or update a wallet dependency. The backup can still open. If the new client silently falls back to index 0, a customer looking for their second address may think their payment is missing.</p>
+<p>That’s why I check the <strong>same receiving position</strong> across builds. A wallet can intentionally generate fresh addresses. The problem here is getting a different answer for the same input, network and requested path.</p>
+</div></div>
+<div class="reason">
+<h2>Why I chose Tether’s WDK</h2>
+<div>
+<p>I wanted to see exactly where my app’s decision ends and Bitcoin account derivation begins. Tether’s open-source Wallet Development Kit (WDK) lets me register its Bitcoin module, set testnet and BIP-84 explicitly, then call <code>getAccount('bitcoin', index)</code>. I can inspect the returned path and full address offline using public test data.</p>
+<p>That gives me a control I can run in CI without a funded wallet, a node connection or a customer backup. I can also read the <a href="https://github.com/tetherto/wdk-wallet-btc">module source</a> when a result surprises me. The <a href="https://github.com/tetherto/wdk">same account API</a> works across wallet modules, so a team can reuse the test structure while choosing separate reference values for each chain.</p>
+<p>WDK derives the account I ask for. My app has to remember which one the customer meant. If it asks for index 0 twice, WDK can answer correctly both times and my app can still be wrong.</p>
+</div></div>
+<div class="reason">
+<h2>Why two addresses?</h2>
+<div>
+<p>Test only the first address and an app that always picks 0 passes. Request index 1 as well and the wrong path becomes visible. In the third exercise, the path is right but the cache returns the first address. That’s why I compare the full address too.</p>
+<p>In its <a href="https://wdk.tether.io/blog/shiga-enta-pulse-wdk-interview">engineering interview</a>, Shiga described a Solana dependency change that broke address derivation. Separately, its own transaction code hardcoded index 0. These Bitcoin exercises simulate app mistakes and never send transactions.</p>
+</div></div>
+<div class="reason">
+<h2>How I decide whether to ship</h2>
+<div>
+<p>This page replays fixed data. For a release, I run the <a href="https://github.com/carraresi/wdk-recovery-lab/blob/main/docs/REPORT.md">local WDK control and the app’s restore function</a> against the same independent references on both builds.</p>
+<p><strong>If the control fails,</strong> I pause the comparison and inspect the reference, adapter, configuration and installed versions. <strong>If only the app fails,</strong> I trace its index selection, cache and dependency versions. Neither result alone identifies a bug in WDK.</p>
+<p>Two matches cover these two lookups. I’d still test a real device migration separately.</p>
+<a class="back" href="#exercise">Try the three scenarios ↑</a>
+</div></div>
+</article>
 </main>
 <footer><div><b id="mode">Browser simulation</b> · <span id="scope"></span> Public fixtures only. Never fund these addresses.</div><span>Rodrigo Carraresi &nbsp; / &nbsp; Independent demo</span></footer></div>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="dialogTop"><span class="micro">WDK Recovery Lab</span><button id="close">Close ×</button></div><h2 id="guideTitle">Keep the check in your app.</h2>
