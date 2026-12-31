@@ -19,6 +19,7 @@ Expect a verified WDK control and a null candidate. To see the difference, run `
 
 ## Start here
 
+- **[Which address should come back?](https://rodrigocarraresi.com/en/projects/wdk-recovery-lab/)** ([Português](https://rodrigocarraresi.com/projects/wdk-recovery-lab/)) — Pick an index in a short simulation. Then [read a sample bug report](https://rodrigocarraresi.com/en/devrel/#integration-review) to see why the app team needs to test both addresses.
 - **[Try it in your browser](https://rodrigocarraresi.com/tether/WDK-Release-Check.html)** — Change one line in a simulation and see which test fails. No installation or wallet required.
 - **[Build it locally](docs/TUTORIAL.md)** — Run WDK with Node.js 24. Reproduce a broken update, check both addresses and connect the test to your own app.
 - **[Learn with your AI assistant](docs/TUTORIAL.md#learn-with-your-ai-assistant)** — Copy the prompt, predict the failure and ask your assistant to trace the result through the code. The [agent guide](AGENTS.md) explains the exercise and its limits.
